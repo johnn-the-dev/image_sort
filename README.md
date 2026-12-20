@@ -58,13 +58,19 @@ The default Hamming distance threshold is 10.
 
 ```text
 image-sorter/
-├── bktree/        # BK-tree, similarity searching and grouping
-├── filehandler/   # File movement and output
-├── images/        # Image filtering, decoding and hashing
-├── report/        # Result and performance reporting
-├── main.go        # Application entry point
+├── bktree/
+│   └── bktree.go        # BK-tree, similarity searching and grouping
+├── filehandler/
+│   └── filehandler.go   # File movement and output
+├── images/
+│   └── images.go        # Image filtering, decoding and hashing
+├── report/
+│   └── report.go        # Result and performance reporting
+├── main.go                # Application entry point
 ├── go.mod
-└── go.sum
+├── go.sum
+├── .gitignore
+└── README.md
 ```
 
 ## Performance
