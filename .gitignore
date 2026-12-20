@@ -1,0 +1,17 @@
+# Compiled binaries
+*.exe
+*.test
+/image-sorter
+
+# Generated reports
+/result.json
+
+# Local test images
+/test_samples/
+
+# Environment variables
+.env
+
+# Local IDE configuration
+.vscode/
+.idea/
