@@ -86,9 +86,7 @@ func Search(root *Node, hash *goimagehash.ImageHash, threshold int) ([]string, e
 
 			group = append(group, matched...)
 		}
-
 	}
-
 	return group, nil
 }
 
@@ -123,7 +121,6 @@ func Grouping(connections map[string][]string) map[int][]string {
 		}
 		groups[id] = group
 	}
-
 	return groups
 }
 
@@ -148,9 +145,7 @@ func MoveGroups(groups map[int][]string, directory string) error {
 			if err != nil {
 				return fmt.Errorf("failed to move an image into its new directory -- %w ", err)
 			}
-
 		}
 	}
 	return nil
-
 }

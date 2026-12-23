@@ -8,7 +8,7 @@ similarity searching.
 
 - Automatic image discovery and filtering
 - Support for JPG, JPEG, PNG, GIF and WebP
-- Perceptual hash generation (pHash)
+- Concurrent image decoding and perceptual hash generation (pHash) using 16 workers
 - BK-tree-based similarity searching
 - Graph-based grouping of similar images
 - Automatic organization into group directories
@@ -44,7 +44,7 @@ and generates a `result.json` report.
 ## How It Works
 
 1. Scan the specified directory for supported images.
-2. Decode images and calculate perceptual hashes.
+2. Decode images and calculate perceptual hashes concurrently using a worker pool.
 3. Construct a BK-tree using Hamming distances.
 4. Search the tree for hashes within the similarity threshold.
 5. Construct a graph of similar images.
@@ -75,25 +75,26 @@ image-sorter/
 
 ## Performance
 
-The Go implementation was benchmarked against a Python
-implementation using brute-force similarity comparisons.
+The Go implementation was benchmarked before and after adding concurrency,
+alongside a Python implementation using brute-force similarity comparisons.
 
 Dataset: 588 images.
 
-| Stage                      |           Go |       Python |
-| -------------------------- | -----------: | -----------: |
-| File retrieval and hashing | 22,732.59 ms | 16,546.84 ms |
-| Searching and grouping     |      7.62 ms |    130.76 ms |
-| Moving images              |     23.13 ms |     27.15 ms |
-| Total runtime              |      22.76 s |      16.71 s |
-| Groups found               |           45 |           44 |
+| Stage                      | Go (sequential) | Go (16 workers) |       Python |
+| -------------------------- | --------------: | --------------: | -----------: |
+| File retrieval and hashing |    22,732.59 ms |     4,021.95 ms | 16,546.84 ms |
+| Searching and grouping     |         7.62 ms |         7.66 ms |    130.76 ms |
+| Moving images              |        23.13 ms |        20.10 ms |     27.15 ms |
+| Total runtime              |         22.76 s |          4.05 s |      16.71 s |
+| Groups found               |              45 |              45 |           44 |
 
-The Go implementation achieved approximately 17x faster similarity
-searching and grouping in this benchmark. However, image decoding
-and hashing dominated the total execution time, resulting in a
-faster overall runtime for the Python implementation.
+With a 16-worker pool, the Go implementation completed the benchmark
+approximately 5.6x faster than the sequential Go version and 4.1x faster
+than the Python version. File retrieval and hashing dropped from 22.73 s
+to 4.02 s, while the number of groups found by Go remained at 45.
 
-These results represent a single benchmark run. The implementations
+The latest run processed all 588 images without failures. Each column
+represents a single benchmark run. The Go and Python implementations
 use different hashing libraries and produce slightly different
 grouping results.
 
@@ -101,15 +102,12 @@ grouping results.
 
 - Non-recursive directory scanning
 - Only the first frame of animated GIFs is analyzed
-- Sequential image decoding and hashing
 - Images are grouped transitively rather than requiring every image
   within a group to satisfy the similarity threshold
 
 ## Planned Improvements
 
 - Automated unit and integration tests
-- Concurrent image processing using worker pools
 - Ranking grouped images by resolution
 - Dry-run mode
-- HTTP API
 - Web interface
