@@ -23,6 +23,7 @@ type Performance struct {
 
 // A struct for exporting the final result
 type Result struct {
+	DryRun            bool              `json:"dry_run"`
 	Directory         string            `json:"directory"`
 	UnfilteredFiles   int               `json:"unfiltered_files"`
 	FilteredFiles     int               `json:"filtered_files"`
@@ -44,7 +45,7 @@ func CreatePerformanceStruct(programStart time.Time, programEnd time.Time, total
 }
 
 // Creates the final result
-func CreateResult(directory string, unfilteredFiles []os.DirEntry, filteredFiles []os.DirEntry, hashes map[string]*goimagehash.ImageHash, totalGroups int,
+func CreateResult(dryRun bool, directory string, unfilteredFiles []os.DirEntry, filteredFiles []os.DirEntry, hashes map[string]*goimagehash.ImageHash, totalGroups int,
 	totalFailedImages int, failedImages map[string]string, Performance Performance) Result {
 
 	//amount of unfiltered files
@@ -57,6 +58,7 @@ func CreateResult(directory string, unfilteredFiles []os.DirEntry, filteredFiles
 	retrievedHashes := len(hashes)
 
 	result := Result{
+		DryRun:            dryRun,
 		Directory:         directory,
 		UnfilteredFiles:   foundFiles,
 		FilteredFiles:     filesAfterFiltering,

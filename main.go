@@ -20,6 +20,9 @@ func main() {
 		log.Fatal("No directory provided")
 	}
 
+	//dryrun configuration
+	dryRun := len(os.Args) == 3 && os.Args[2] == "dryrun"
+
 	//program timer
 	var programStart = time.Now()
 	stageRuntimes := make(map[string]float64)
@@ -86,10 +89,12 @@ func main() {
 	//moving stage timer
 	var movingStageStart = time.Now()
 
-	err = bktree.MoveGroups(groups, directory)
+	if !dryRun {
+		err = bktree.MoveGroups(groups, directory)
 
-	if err != nil {
-		log.Fatal(err)
+		if err != nil {
+			log.Fatal(err)
+		}
 	}
 
 	stageRuntimes["moving_images"] = float64(time.Since(movingStageStart).Nanoseconds()) / 1e6
@@ -100,7 +105,7 @@ func main() {
 
 	//exporting results to json
 	performance := report.CreatePerformanceStruct(programStart, programEnd, totalDuration, stageRuntimes)
-	result := report.CreateResult(directory, unfliteredFiles, filteredFiles, hashes, totalGroups, totalFailedImages, failedImages, performance)
+	result := report.CreateResult(dryRun, directory, unfliteredFiles, filteredFiles, hashes, totalGroups, totalFailedImages, failedImages, performance)
 	jsonData, err := report.FormatResultToJson(result)
 
 	if err != nil {

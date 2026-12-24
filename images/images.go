@@ -21,7 +21,7 @@ func RetrieveFiles(directory string) ([]os.DirEntry, []os.DirEntry, error) {
 	unfilteredFiles, err := os.ReadDir(directory)
 
 	if err != nil {
-		return unfilteredFiles, nil, fmt.Errorf("failed to retrieve the files in the directory -- %w ", err)
+		return nil, nil, fmt.Errorf("failed to retrieve the files in the directory -- %w ", err)
 	}
 
 	filteredFiles := FilterFiles(unfilteredFiles)

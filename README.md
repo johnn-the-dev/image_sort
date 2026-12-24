@@ -11,6 +11,7 @@ similarity searching.
 - Concurrent image decoding and perceptual hash generation (pHash) using 16 workers
 - BK-tree-based similarity searching
 - Graph-based grouping of similar images
+- Dry-run mode for analyzing images before moving them
 - Automatic organization into group directories
 - JSON reports containing execution times and failed images
 - Error handling and logging
@@ -41,6 +42,16 @@ and generates a `result.json` report.
 > **Warning:** The application moves original files. Use a copy
 > of your image collection when testing.
 
+To group images and write a report while leaving the image files in place,
+pass the exact positional argument `dryrun` after the directory path.
+
+```bash
+go run . "path/to/images" dryrun
+```
+
+Dry-run mode writes or replaces `result.json` in the current working
+directory and sets `dry_run` to `true` in the report.
+
 ## How It Works
 
 1. Scan the specified directory for supported images.
@@ -49,7 +60,7 @@ and generates a `result.json` report.
 4. Search the tree for hashes within the similarity threshold.
 5. Construct a graph of similar images.
 6. Find connected components to create image groups.
-7. Move grouped images into separate directories.
+7. Move grouped images into separate directories during a normal run.
 8. Generate a JSON report with results and performance metrics.
 
 The default Hamming distance threshold is 10.
@@ -66,6 +77,8 @@ image-sorter/
 │   └── images.go        # Image filtering, decoding and hashing
 ├── report/
 │   └── report.go        # Result and performance reporting
+├── testdata/              # Test fixtures
+├── tests/                 # Go tests
 ├── main.go                # Application entry point
 ├── go.mod
 ├── go.sum
@@ -105,9 +118,17 @@ grouping results.
 - Images are grouped transitively rather than requiring every image
   within a group to satisfy the similarity threshold
 
-## Planned Improvements
+## Tests
 
-- Automated unit and integration tests
-- Ranking grouped images by resolution
-- Dry-run mode
-- Web interface
+Run the test suite from the repository root.
+
+```bash
+go test ./...
+```
+
+The test suite uses the fixtures in `testdata/`.
+
+## Project Status
+
+Image Sorter is a standalone command-line tool. There are currently no plans
+for a web interface, HTTP API, or further feature updates.
